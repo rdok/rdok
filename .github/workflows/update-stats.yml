@@ -15,12 +15,25 @@ jobs:
     steps:
       - uses: actions/checkout@v6
 
+      - name: Test
+        run: |
+          pip install --quiet pytest
+          python -m pytest scripts --quiet
+
+      # Fails the run when the stats instance returns an error card, keeping the previous card,
+      # so a dead token turns the run red instead of overwriting the profile with an error.
       - name: Fetch stats cards
         run: python scripts/fetch_stats.py
 
+      # Runs after a failed fetch too, so one card that did refresh is still saved.
       - name: Commit if changed
+        if: ${{ !cancelled() }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add stats/
-          git diff --staged --quiet || (git commit -m "chore: update stats cards" && git push)
+          git diff --staged --quiet || (
+            git commit -m "chore: update stats cards" &&
+            git pull --rebase &&
+            git push
+          )
