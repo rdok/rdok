@@ -1,9 +1,5 @@
-import subprocess
-import sys
 import webbrowser
 from pathlib import Path
-
-subprocess.run([sys.executable, "scripts/fetch_stats.py"], check=True)
 
 readme = Path("README.md").read_text(encoding="utf-8")
 
